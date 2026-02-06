@@ -4,6 +4,7 @@ from tkinter import filedialog, messagebox
 import os
 import ctypes
 from ctypes import wintypes
+import subprocess
 import pathlib
 
 # Constants
@@ -56,6 +57,7 @@ class App(ctk.CTk):
         self._setup_folder_selection()
         self._setup_alias_input()
         self._setup_actions()
+        self._setup_footer()
 
         self.selected_folder = None
 
@@ -160,6 +162,22 @@ class App(ctk.CTk):
             command=self.apply_alias
         )
         self.btn_apply.grid(row=0, column=1, padx=(10, 0), sticky="ew")
+
+    def _setup_footer(self):
+        self.frame_footer = ctk.CTkFrame(self, fg_color="transparent")
+        self.frame_footer.grid(row=6, column=0, padx=40, pady=(0, 30), sticky="ew")
+        self.frame_footer.grid_columnconfigure(0, weight=1)
+
+        self.btn_restart_explorer = ctk.CTkButton(
+            self.frame_footer,
+            text="重启资源管理器 (刷新生效)",
+            font=ctk.CTkFont(family="Microsoft YaHei UI", size=12),
+            height=30,
+            fg_color="#C0392B", # Reddish for caution
+            hover_color="#A93226",
+            command=self.restart_explorer
+        )
+        self.btn_restart_explorer.grid(row=0, column=0, sticky="ew")
 
     def select_folder(self):
         folder = filedialog.askdirectory()
@@ -319,6 +337,14 @@ class App(ctk.CTk):
         if self.selected_folder:
             shell32.SHChangeNotify(SHCNE_UPDATEITEM, SHCNF_PATHW, self.selected_folder, None)
             shell32.SHChangeNotify(SHCNE_UPDATEDIR, SHCNF_PATHW, self.selected_folder, None)
+
+    def restart_explorer(self):
+        if messagebox.askyesno("确认", "这将重启 Windows 资源管理器。您的任务栏和所有打开的文件夹将短暂消失。是否继续？"):
+            try:
+                subprocess.run(["taskkill", "/f", "/im", "explorer.exe"], shell=True)
+                subprocess.Popen(["explorer.exe"])
+            except Exception as e:
+                messagebox.showerror("错误", f"重启失败: {str(e)}")
 
 if __name__ == "__main__":
     app = App()
