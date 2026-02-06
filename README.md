@@ -4,9 +4,11 @@
 
 > 想叫什么就叫什么！
 
-![修改前](assets/before.png)
-
-![修改后](assets/after.png)
+<p align="center">
+  <img src="assets/before.png" width="48%" />
+  <img src="assets/after.png" width="48%" />
+</p>
+<!-- ![修改前](assets/before.png) ![修改后](assets/after.png) -->
 
 使用前后对比，文件夹的实际路径没有变化，但是显示名称已经改变。
 
