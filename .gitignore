@@ -1,0 +1,11 @@
+# Ignore everything
+*
+
+# Unignore specific files
+!.gitignore
+!main.py
+!requirements.txt
+
+# Unignore assets folder and its content
+!assets/
+!assets/*
