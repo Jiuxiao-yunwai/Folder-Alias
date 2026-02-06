@@ -1,7 +1,14 @@
-# 文件夹别名管理器 (Folder Alias Manager)
+# Windows文件夹别名管理器 (Folder Alias Manager)
 
 一个 Windows 文件夹别名修改工具。允许您快速修改文件夹在资源管理器中显示的名称（本地化名称），而不改变其实际物理路径。
 
+> 想叫什么就叫什么！
+
+![修改前](assets/before.png)
+
+![修改后](assets/after.png)
+
+使用前后对比，文件夹的实际路径没有变化，但是显示名称已经改变。
 
 ## 🛠️ 安装与运行
 
