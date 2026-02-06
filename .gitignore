@@ -4,6 +4,7 @@
 # Unignore specific files
 !.gitignore
 !main.py
+!build_exe.py
 !requirements.txt
 !README.md
 
