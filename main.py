@@ -19,6 +19,21 @@ SHCNF_FLUSH = 0x1000
 kernel32 = ctypes.windll.kernel32
 shell32 = ctypes.windll.shell32
 
+# Structs for SHGetFileInfo
+class SHFILEINFOW(ctypes.Structure):
+    _fields_ = [
+        ("hIcon", wintypes.HICON),
+        ("iIcon", ctypes.c_int),
+        ("dwAttributes", ctypes.c_ulong),
+        ("szDisplayName", ctypes.c_wchar * 260),
+        ("szTypeName", ctypes.c_wchar * 80)
+    ]
+
+# Constants for SHGetFileInfo
+SHGFI_DISPLAYNAME = 0x000000200
+SHGFI_TYPENAME = 0x000000400
+
+
 class App(ctk.CTk):
     def __init__(self):
         super().__init__()
@@ -77,19 +92,29 @@ class App(ctk.CTk):
             # Try to read existing alias
             self.read_current_alias()
 
+
+
+
+    def get_display_name(self, path):
+        """Get the display name of the folder using Windows API"""
+        shfileinfo = SHFILEINFOW()
+        shell32.SHGetFileInfoW(
+            path,
+            0,
+            ctypes.byref(shfileinfo),
+            ctypes.sizeof(shfileinfo),
+            SHGFI_DISPLAYNAME
+        )
+        return shfileinfo.szDisplayName
+
     def read_current_alias(self):
+        """Read the current display name using Windows API"""
         if not self.selected_folder:
             return
-            
-        desktop_ini = os.path.join(self.selected_folder, "desktop.ini")
-        if os.path.exists(desktop_ini):
-            # Use GetPrivateProfileStringW to read
-            buf_size = 256
-            buf = ctypes.create_unicode_buffer(buf_size)
-            kernel32.GetPrivateProfileStringW("ShellClassInfo", "LocalizedResourceName", "", buf, buf_size, desktop_ini)
-            if buf.value:
-                self.entry_alias.delete(0, "end")
-                self.entry_alias.insert(0, buf.value)
+        
+        display_name = self.get_display_name(self.selected_folder)
+        self.entry_alias.delete(0, "end")
+        self.entry_alias.insert(0, display_name)
 
     def apply_alias(self):
         if not self.selected_folder:
