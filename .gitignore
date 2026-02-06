@@ -5,6 +5,7 @@
 !.gitignore
 !main.py
 !requirements.txt
+!README.md
 
 # Unignore assets folder and its content
 !assets/
