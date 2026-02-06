@@ -6,6 +6,7 @@ import ctypes
 from ctypes import wintypes
 import subprocess
 import pathlib
+from PIL import Image, ImageTk
 
 # Constants
 FILE_ATTRIBUTE_READONLY = 0x01
@@ -45,6 +46,32 @@ class App(ctk.CTk):
         self.geometry("600x450")
         ctk.set_appearance_mode("Dark")
         ctk.set_default_color_theme("dark-blue")  # Using a standard theme that looks good in dark mode
+
+        # Set App Icon (Robust Method for Windows)
+        try:
+            assets_dir = os.path.join(os.path.dirname(__file__), "assets")
+            png_path = os.path.join(assets_dir, "FloderAlias.png")
+            ico_path = os.path.join(assets_dir, "FloderAlias.ico")
+
+            if os.path.exists(png_path):
+                # Convert to ICO if not exists
+                if not os.path.exists(ico_path):
+                    try:
+                        img = Image.open(png_path)
+                        img.save(ico_path, format='ICO', sizes=[(256, 256)])
+                    except Exception as e:
+                        print(f"ICO conversion failed: {e}")
+
+                # Use ICO if available (Best for Windows Taskbar)
+                if os.path.exists(ico_path):
+                    self.iconbitmap(ico_path)
+                else:
+                    # Fallback to PNG
+                    img = Image.open(png_path)
+                    icon_image = ImageTk.PhotoImage(img)
+                    self.iconphoto(True, icon_image) 
+        except Exception as e:
+            print(f"Failed to load icon: {e}")
 
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(0, weight=1)
@@ -118,7 +145,7 @@ class App(ctk.CTk):
             font=ctk.CTkFont(family="Microsoft YaHei UI", size=13, weight="bold"),
             text_color="#d0d0d0",
             width=120,
-            anchor="w"
+            anchor="center"
         )
         self.label_alias.grid(row=0, column=0, padx=(0, 10), sticky="w")
         
@@ -214,12 +241,12 @@ class App(ctk.CTk):
 
     def apply_alias(self):
         if not self.selected_folder:
-            messagebox.showwarning("Warning", "Please select a folder first.")
+            messagebox.showwarning("警告", "请先选择一个文件夹")
             return
         
         new_alias = self.entry_alias.get().strip()
         if not new_alias:
-            messagebox.showwarning("Warning", "Please enter a display name.")
+            messagebox.showwarning("警告", "请输入显示名称")
             return
 
         try:
@@ -287,10 +314,10 @@ class App(ctk.CTk):
             # 6. Refresh Explorer
             self.refresh_explorer()
             
-            messagebox.showinfo("Success", f"Folder name changed to: {new_alias}")
+            messagebox.showinfo("成功", f"文件夹名称已修改为: {new_alias}")
             
         except Exception as e:
-            messagebox.showerror("Error", f"An error occurred: {str(e)}")
+            messagebox.showerror("错误", f"发生错误: {str(e)}")
 
     def restore_alias(self):
         if not self.selected_folder:
@@ -328,10 +355,10 @@ class App(ctk.CTk):
 
             self.refresh_explorer()
             self.entry_alias.delete(0, "end")
-            messagebox.showinfo("Success", "Restored to original folder name")
+            messagebox.showinfo("成功", "已恢复文件夹原始名称")
 
         except Exception as e:
-            messagebox.showerror("Error", f"An error occurred: {str(e)}")
+            messagebox.showerror("错误", f"发生错误: {str(e)}")
 
     def refresh_explorer(self):
         if self.selected_folder:
