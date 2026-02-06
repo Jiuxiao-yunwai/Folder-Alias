@@ -44,8 +44,8 @@ class App(ctk.CTk):
         # Window setup
         self.title("Folder Alias Manager")
         self.geometry("600x450")
-        ctk.set_appearance_mode("Dark")
-        ctk.set_default_color_theme("dark-blue")  # Using a standard theme that looks good in dark mode
+        ctk.set_appearance_mode("System")
+        ctk.set_default_color_theme("blue") 
 
         # Set App Icon (Robust Method for Windows)
         try:
@@ -77,7 +77,8 @@ class App(ctk.CTk):
         self.grid_rowconfigure(0, weight=1)
 
         # Main Container (Background)
-        self.configure(fg_color="#1a1a1a") # Very dark grey background
+        # Adaptive: (Light Mode, Dark Mode)
+        self.configure(fg_color=("gray95", "#1a1a1a")) 
 
         # UI Elements
         self._setup_header()
@@ -89,19 +90,41 @@ class App(ctk.CTk):
         self.selected_folder = None
 
     def _setup_header(self):
+        # Frame for header to hold title and theme switcher
+        self.frame_header = ctk.CTkFrame(self, fg_color="transparent")
+        self.frame_header.grid(row=0, column=0, padx=40, pady=(40, 5), sticky="ew")
+        self.frame_header.grid_columnconfigure(0, weight=1)
+
         self.label_title = ctk.CTkLabel(
-            self, 
+            self.frame_header, 
             text="文件夹别名管理器", 
             font=ctk.CTkFont(family="Microsoft YaHei UI", size=28, weight="bold"),
-            text_color="#ffffff"
+            text_color=("gray10", "#ffffff")
         )
-        self.label_title.grid(row=0, column=0, padx=40, pady=(40, 5), sticky="w")
+        self.label_title.grid(row=0, column=0, sticky="w")
+
+        # Theme Switcher
+        self.option_theme = ctk.CTkOptionMenu(
+            self.frame_header,
+            values=["System", "Light", "Dark"],
+            command=self.change_appearance_mode,
+            width=100,
+            height=28,
+            anchor="center",    
+            font=ctk.CTkFont(family="Microsoft YaHei UI", size=12),
+            fg_color=("gray80", "#333333"),
+            button_color=("gray70", "#404040"),
+            button_hover_color=("gray60", "#505050"),
+            text_color=("gray10", "#e0e0e0")
+        )
+        self.option_theme.set("System")
+        self.option_theme.grid(row=0, column=1, sticky="e")
 
         self.label_subtitle = ctk.CTkLabel(
             self, 
             text="快速自定义文件夹显示名称", 
             font=ctk.CTkFont(family="Microsoft YaHei UI", size=13),
-            text_color="#a0a0a0"
+            text_color=("gray40", "#a0a0a0")
         )
         self.label_subtitle.grid(row=1, column=0, padx=40, pady=(0, 30), sticky="w")
 
@@ -116,8 +139,11 @@ class App(ctk.CTk):
             command=self.select_folder,
             width=120,
             height=35,
-            fg_color="#333333",
-            hover_color="#404040",
+            fg_color=("white", "#333333"),
+            hover_color=("gray90", "#404040"),
+            text_color=("gray10", "#e0e0e0"),
+            border_width=1,
+            border_color=("gray70", "#404040"),
             font=ctk.CTkFont(family="Microsoft YaHei UI", size=13)
         )
         self.btn_select.grid(row=0, column=0, padx=(0, 10), sticky="w")
@@ -126,9 +152,9 @@ class App(ctk.CTk):
             self.frame_folder, 
             placeholder_text="未选择文件夹",
             height=35,
-            border_color="#404040",
-            fg_color="#202020",
-            text_color="#e0e0e0",
+            border_color=("gray70", "#404040"),
+            fg_color=("white", "#202020"),
+            text_color=("gray10", "#e0e0e0"),
             font=ctk.CTkFont(family="Microsoft YaHei UI", size=13)
         )
         self.entry_path.grid(row=0, column=1, sticky="ew")
@@ -143,7 +169,7 @@ class App(ctk.CTk):
             self.frame_alias, 
             text="显示名称", 
             font=ctk.CTkFont(family="Microsoft YaHei UI", size=13, weight="bold"),
-            text_color="#d0d0d0",
+            text_color=("gray40", "#d0d0d0"),
             width=120,
             anchor="center"
         )
@@ -153,8 +179,9 @@ class App(ctk.CTk):
             self.frame_alias, 
             placeholder_text="输入新的显示名称...",
             height=40,
-            border_color="#404040",
-            fg_color="#202020",
+            border_color=("gray70", "#404040"),
+            fg_color=("white", "#202020"),
+            text_color=("gray10", "#e0e0e0"),
             font=ctk.CTkFont(family="Microsoft YaHei UI", size=14)
         )
         self.entry_alias.grid(row=0, column=1, sticky="ew")
@@ -172,9 +199,9 @@ class App(ctk.CTk):
             height=45,
             fg_color="transparent",
             border_width=2,
-            border_color="#404040",
-            text_color="#a0a0a0",
-            hover_color="#333333",
+            border_color=("gray70", "#404040"),
+            text_color=("gray50", "#a0a0a0"),
+            hover_color=("gray90", "#333333"),
             command=self.restore_alias
         )
         self.btn_restore.grid(row=0, column=0, padx=(0, 10), sticky="ew")
@@ -197,7 +224,7 @@ class App(ctk.CTk):
 
         self.btn_restart_explorer = ctk.CTkButton(
             self.frame_footer,
-            text="重启资源管理器 (刷新生效)",
+            text="重启资源管理器 (需重启才可看到新文件名)",
             font=ctk.CTkFont(family="Microsoft YaHei UI", size=12),
             height=30,
             fg_color="#C0392B", # Reddish for caution
@@ -205,6 +232,9 @@ class App(ctk.CTk):
             command=self.restart_explorer
         )
         self.btn_restart_explorer.grid(row=0, column=0, sticky="ew")
+    
+    def change_appearance_mode(self, new_appearance_mode: str):
+        ctk.set_appearance_mode(new_appearance_mode)
 
     def select_folder(self):
         folder = filedialog.askdirectory()
